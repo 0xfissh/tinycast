@@ -102,6 +102,14 @@ struct NotchTests {
         #expect(!NotchTrackPolicy.shows(playing: false, pausedFor: nil, isOpen: true))
     }
 
+    @Test func aSongOutlastsAFewFailedReads() {
+        #expect(NotchTrackPolicy.holds(afterMisses: 0))
+        #expect(NotchTrackPolicy.holds(afterMisses: NotchTrackPolicy.missLimit - 1))
+        #expect(!NotchTrackPolicy.holds(afterMisses: NotchTrackPolicy.missLimit))
+        #expect(
+            NotchTrackPolicy.missInterval < NotchTrackPolicy.interval(playing: true, isOpen: true))
+    }
+
     @Test func theQuieterTheNotchTheLessItAsks() {
         let open = NotchTrackPolicy.interval(playing: true, isOpen: true)
         let playing = NotchTrackPolicy.interval(playing: true, isOpen: false)

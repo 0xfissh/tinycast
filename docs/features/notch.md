@@ -35,6 +35,10 @@ Music and Spotify also post a notification when playback changes, which triggers
 browser or another player waits for the next read. Reads stop while the displays sleep. A paused song
 stays for 30 seconds so it can be resumed. A player that was already paused never appears.
 
+A read can time out or land between two songs. While a song is showing, a read that finds nothing is
+repeated every 2 seconds, and the song leaves after the fourth in a row. It leaves at once when its
+player has quit.
+
 ## Displays
 
 `NotchLayout` takes plain measurements, so the suite covers it without a display. The notch uses the

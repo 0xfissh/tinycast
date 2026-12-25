@@ -34,6 +34,12 @@ enum NotchTrackPolicy {
         return isOpen || pausedFor < pausedHold
     }
 
+    /// A song outlasts this many failed reads, asked again sooner than the usual interval.
+    static let missLimit = 3
+    static let missInterval = Duration.seconds(2)
+
+    static func holds(afterMisses misses: Int) -> Bool { misses < missLimit }
+
     /// Each read starts a short-lived process, so only an open notch asks often.
     static func interval(playing: Bool, isOpen: Bool) -> Duration {
         if isOpen { return .seconds(3) }
