@@ -17,6 +17,8 @@ final class NotchPlayerMonitor {
     @ObservationIgnored private var polling: Task<Void, Never>?
     @ObservationIgnored private var command: Task<Void, Never>?
     @ObservationIgnored private var observers: [NotificationToken] = []
+    /// Reads in a row that found no track while one was showing.
+    @ObservationIgnored private var misses = 0
 
     isolated deinit {
         polling?.cancel()
@@ -48,6 +50,7 @@ final class NotchPlayerMonitor {
         command = nil
         playback = PlayerService.Snapshot()
         pausedAt = nil
+        misses = 0
     }
 
     func perform(_ action: PlayerService.Command) {
@@ -91,6 +94,15 @@ final class NotchPlayerMonitor {
 
     /// The wait before the next read, or nil when this loop was replaced while the cover loaded.
     private func adopt(_ state: PlayerService.State) async -> Duration? {
+        guard !Task.isCancelled else { return nil }
+        // A read can time out or land between two songs, which looks the same as no player at all.
+        if state.track == nil, let track, NotchTrackPolicy.holds(afterMisses: misses),
+            NSRunningApplication(processIdentifier: track.target.pid)?.isTerminated == false
+        {
+            misses += 1
+            return NotchTrackPolicy.missInterval
+        }
+        misses = 0
         let next = await playback.updating(to: state)
         guard !Task.isCancelled else { return nil }
         let wasPlaying = track?.playing == true
