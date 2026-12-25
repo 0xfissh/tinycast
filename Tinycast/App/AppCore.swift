@@ -257,6 +257,7 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var windowSwitchCoordinator = WindowSwitchCoordinator(
         settings: settings, appIndex: appIndex, session: windowSwitch, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var notchCoordinator = NotchCoordinator(core: self)
     @ObservationIgnored private(set) lazy var cameraCoordinator = CameraCoordinator(core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
@@ -486,6 +487,7 @@ final class AppCore {
             }
             updateCoordinator.applyEnabled()
             calendarCoordinator.applyEnabled()
+            if settings.notchEnabled { notchCoordinator.applyEnabled() }
             if settings.extensionsEnabled { extensionCoordinator.applySettings() }
             extensionClipboard.startCleanup()
             emojiCoordinator.applyEnabled()
@@ -965,6 +967,13 @@ final class AppCore {
                 _ = $0.calendarShowInLauncher
                 _ = $0.calendarLauncherLimit
             }, reproject: { $0.calendarCoordinator.publishEntries() })
+        track(
+            { _ = $0.notchEnabled },
+            reproject: {
+                // First, so the clock is running by the time the notch reads the next meeting.
+                $0.calendarCoordinator.applyClock()
+                $0.notchCoordinator.applyEnabled()
+            })
         track({ _ = $0.calendarSpan }, reproject: { $0.calendarStore.reload() })
         track(
             {

@@ -330,6 +330,9 @@ enum Theme {
         static let messageHUD: TimeInterval = 2.4
         static let messageHUDAction: TimeInterval = 6
         static let volumeHUD: TimeInterval = 1.6
+        /// A pointer crossing the notch toward a menu is gone sooner than this.
+        static let notchOpenDelay: TimeInterval = 0.12
+        static let notchCloseDelay: TimeInterval = 0.3
         /// How a borderless surface arrives and leaves; the exit is shorter, so it feels quick.
         static let enter: TimeInterval = 0.18
         static let exit: TimeInterval = 0.12
@@ -354,6 +357,12 @@ enum Theme {
     enum RoomMotion {
         /// Quick to leave, long to settle, so a card reads as the window it is about to become.
         static let glide = Animation.timingCurve(0.2, 0, 0, 1, duration: Theme.Duration.roomGlide)
+    }
+
+    enum NotchMotion {
+        /// Opening carries a little momentum; settling has none, so rest reads as calm.
+        static let grow = Animation.spring(response: 0.36, dampingFraction: 0.8)
+        static let settle = Animation.spring(response: 0.3, dampingFraction: 0.94)
     }
 
     enum CompactBarMotion {
@@ -676,6 +685,8 @@ enum Theme {
         static let roomCardFill = adaptive(
             dark: .srgbInk(0.16, alpha: 0.94), light: .srgbInk(0.98, alpha: 0.94))
         static let roomCardStroke = Color.accentColor
+        /// The camera housing is black in both appearances, and this has to vanish into it.
+        static let notch = adaptive(dark: .srgbInk(0, alpha: 1), light: .srgbInk(0, alpha: 1))
         static let roomCardShadow = adaptive(
             dark: .srgbInk(0, alpha: 0.25), light: .srgbInk(0, alpha: 0.25))
         static let roomCardDot = ramp(dark: 0.25, light: 0.25)

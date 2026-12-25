@@ -542,7 +542,8 @@ lands on 40% and down on 30%, and repeated presses stay on round numbers. Steppi
 line matters for devices that store a level slightly off the one set (45.1% for 45%): stepping from
 the read-back level alone would aim at the same line again and never move.
 
-`SystemActionCoordinator` routes `SystemActionFeedback.audio` to the volume HUD and
+`SystemActionCoordinator` routes `SystemActionFeedback.audio` to the volume HUD, or to the
+[notch](notch.md) when that is on and in view, and
 `.message` to the same pill that confirms Custom Commands and Snippets. The pill shows
 `.success` for a change such as `Trash Emptied` and `.neutral` when `isNoOp` is true.
 Show Desktop, Hide Others, Quit All and the power actions need no additional feedback.

@@ -189,6 +189,9 @@ read and a menu of hosted rows are AppKit's to own.
   join and doubles as auto join's confirmation; `CameraCoordinator`, owned by `AppCore`, is the
   standalone `Open Camera` command. See [features/camera.md](features/camera.md) and
   [features/calendar.md](features/calendar.md).
+- **The notch**: a borderless, non-activating `NotchPanel` above the menu bar, owned by
+  `NotchCoordinator` and present only while its switch is on. It is never key and never larger than
+  what it draws. See [features/notch.md](features/notch.md).
 - **HUDs** are separate, because a dialog asks and a HUD reports: `MessageHUDController` (the pill) and
   `VolumeHUDController` (volume and microphone mute), both over a shared `HUDPresenter` that owns the
   one-at-a-time, auto-dismiss and fade policy. See [ui.md](ui.md#dialogs--hud).

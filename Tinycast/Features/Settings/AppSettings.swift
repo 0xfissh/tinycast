@@ -273,6 +273,11 @@ final class AppSettings {
         didSet { defaults.set(widgetFlight?.rawValue, forKey: Key.widgetFlight.rawValue) }
     }
 
+    /// Off out of the box: it follows the player for as long as it is on.
+    var notchEnabled: Bool {
+        didSet { defaults.set(notchEnabled, forKey: Key.notchEnabled.rawValue) }
+    }
+
     var compactBarCommands: [CommandID] {
         didSet { defaults.set(compactBarCommands.map(\.rawValue), forKey: Key.compactBarCommands.rawValue) }
     }
@@ -764,6 +769,7 @@ final class AppSettings {
         case .widgetLayout: adopt(\.widgetLayout, from: stored)
         case .weatherPlace: adopt(\.weatherPlace, from: stored)
         case .widgetFlight: adopt(\.widgetFlight, from: stored)
+        case .notchEnabled: adopt(\.notchEnabled, from: stored)
         case .compactBarCommands: adopt(\.compactBarCommands, from: stored)
         case .searchScopes: adopt(\.searchScopes, from: stored)
         case .launcherShowsSuggestions: adopt(\.launcherShowsSuggestions, from: stored)
@@ -958,6 +964,7 @@ final class AppSettings {
         }
         widgetFlight = defaults.string(forKey: Key.widgetFlight.rawValue).flatMap(
             FlightNumber.init(rawValue:))
+        notchEnabled = defaults.bool(forKey: Key.notchEnabled.rawValue)
         compactBarCommands =
             defaults.stringArray(forKey: Key.compactBarCommands.rawValue)
             .flatMap(CommandID.compactBarCommands(from:)) ?? CommandID.defaultCompactBarCommands

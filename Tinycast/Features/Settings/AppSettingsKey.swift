@@ -29,6 +29,7 @@ enum AppSettingsKey: String, CaseIterable {
     case widgetLayout = "widgetLayout"
     case weatherPlace = "weatherPlace"
     case widgetFlight = "widgetFlight"
+    case notchEnabled = "notchEnabled"
     case searchScopes = "launcherSearchScopes"
     case launcherShowsSuggestions = "launcherShowsSuggestions"
     case rootSearchSensitivity = "rootSearchSensitivity"

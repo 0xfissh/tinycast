@@ -24,6 +24,7 @@ extension SettingsAnchor {
     static let generalGeneral = Self(tab: .general, title: "General")
     static let generalDeepLinks = Self(tab: .general, title: "Deeplinks")
 
+    static let widgetsNotch = Self(tab: .widgets, title: "Notch")
     static let widgetsFlightTracker = Self(tab: .widgets, title: "Flight Tracker")
 
     static let applicationsSearchScopes = Self(tab: .applications, title: "Search Scopes")

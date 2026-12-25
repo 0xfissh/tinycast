@@ -67,7 +67,9 @@ final class SystemActionCoordinator {
                 feedback = .audio(try SystemActionRunner.outputState())
             }
             switch feedback {
-            case .audio(let audio): volumeHUD.show(audio)
+            case .audio(let audio):
+                let isInNotch = core.settings.notchEnabled && core.notchCoordinator.show(audio)
+                if !isInNotch { volumeHUD.show(audio) }
             case .message(let title, let isNoOp):
                 core.showMessage(title, tone: isNoOp ? .neutral : .success)
             case nil: break

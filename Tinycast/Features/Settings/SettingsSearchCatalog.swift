@@ -288,7 +288,10 @@ enum SettingsSearchCatalog {
                 "weather", "clocks", "agenda", "memory", "network", "cpu", "now playing",
                 "flight number", LauncherWidget.flightTracker.title, "flight tracker",
                 String(localized: "Show Widgets in Compact Mode"), "compact mode"
-            ])
+            ]),
+        .init(
+            .widgetsNotch, "Show in the Notch",
+            keywords: ["island", "now playing", "music", "meeting", "volume", "menu bar"])
     ]
 
     private static let fallbacks: [SettingsSearchEntry] = [

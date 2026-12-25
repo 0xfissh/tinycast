@@ -77,6 +77,7 @@ struct WidgetsSettingsView: View {
                     Toggle("Hide note and chat titles", isOn: $settings.widgetLayout.hideTitles)
                 }
             }
+            NotchSettingsSection()
             Section("Widget Gallery") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 12)], spacing: 16) {
                     ForEach(gallery) { kind in

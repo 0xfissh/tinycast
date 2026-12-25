@@ -205,6 +205,8 @@ enum SettingsBackupCoverage {
             "Names a folder on this Mac; the one a backup lands on may not have it.",
         AppSettingsKey.weatherPlace.rawValue: "A city sent to the weather service is chosen locally.",
         AppSettingsKey.widgetFlight.rawValue: "The flight number is chosen on each Mac.",
+        AppSettingsKey.notchEnabled.rawValue:
+            "Suits a Mac with a camera housing; another one may have no notch to show it in.",
         AppSettingsKey.notesFolder.rawValue:
             "Names a folder on this Mac; the one a backup lands on may not have it.",
         AppSettingsKey.settingsFileEnabled.rawValue:

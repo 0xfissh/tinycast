@@ -153,12 +153,12 @@ final class CalendarCoordinator {
         applyClock()
     }
 
-    /// The clock runs while something is watching it. With all three off an idle Mac owns no timer.
+    /// The clock runs while something is watching it. With all of them off an idle Mac owns no timer.
     func applyClock() {
         armAutoJoin()
         let watched =
             paletteVisible || settings.calendarMenuBarDisplay != .disabled
-            || settings.autoJoinMeetings
+            || settings.autoJoinMeetings || settings.notchEnabled
         guard settings.calendarEnabled, watched else {
             clock.stop()
             return

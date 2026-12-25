@@ -131,10 +131,11 @@ struct PlaybackContent: View {
     }
 }
 
-private struct PlayerArtwork: View {
+struct PlayerArtwork: View {
     @Environment(\.metrics) private var metrics
     let target: PlayerService.Target
     let artwork: CGImage?
+    var side: CGFloat = 44
 
     private var icon: NSImage? {
         guard target.pid > 0 else { return nil }
@@ -155,7 +156,7 @@ private struct PlayerArtwork: View {
                     tint: target.player == .spotify ? .green : .pink)
             }
         }
-        .frame(width: metrics.scaled(44), height: metrics.scaled(44))
+        .frame(width: metrics.scaled(side), height: metrics.scaled(side))
         .clipShape(RoundedRectangle(cornerRadius: metrics.radius.menu, style: .continuous))
         .accessibilityHidden(true)
     }
