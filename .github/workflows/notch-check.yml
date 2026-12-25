@@ -36,5 +36,5 @@ jobs:
       - name: Full suite
         if: success() || failure()
         run: |
-          xcodebuild test-without-building $BUILD 2>&1 | grep -E "✘|error:|TEST|Test run" | tail -60
+          xcodebuild test-without-building $BUILD 2>&1 | grep -E "✘|TEST EXECUTE|✔ Test run" | tail -90
           exit "${PIPESTATUS[0]}"
