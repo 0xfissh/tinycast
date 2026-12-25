@@ -1,20 +1,20 @@
-name: Notch check
+name: Notch check (macOS 26)
 
-# Temporary: compiles and tests the notch prototype. Lives on the notch-ci branch only.
+# Temporary: compiles and tests the notch prototype. Lives on the notch-ci-26 branch only.
 on:
   push:
-    branches: [notch-ci]
+    branches: [notch-ci-26]
 
 permissions:
   contents: read
 
 concurrency:
-  group: notch-check
+  group: notch-check-26
   cancel-in-progress: true
 
 jobs:
   check:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       BUILD: >-
@@ -24,8 +24,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Select Xcode 27
-        run: ./Scripts/select-xcode.sh
+      # Swift 6.3 has neither the 6.4 manifest version nor one macOS 27 menu property.
+      - name: Adapt this checkout to Xcode 26
+        run: |
+          xcodebuild -version && swift --version
+          sed -i '' 's/swift-tools-version: 6.4/swift-tools-version: 6.2/' Package.swift Packages/*/Package.swift
+          sed -i '' '/preferredImageVisibility/d' Tinycast/Features/Extensions/UI/ExtensionStatusItemController.swift
+          git diff --stat
       - name: Build
         run: |
           set -o pipefail
