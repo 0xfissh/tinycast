@@ -45,7 +45,7 @@ jobs:
           grep -q 'init(route: HyperKeyRoute?' Tinycast/Features/HotKeys/Model/HyperKeyEngine.swift
           SH
           cat > "$RUNNER_TEMP/build.sh" <<'SH'
-          xcodebuild build-for-testing $BUILD -IDEBuildingContinueBuildingAfterErrors=YES > "$RUNNER_TEMP/build.log" 2>&1 || {
+          xcodebuild build-for-testing $BUILD $EXTRA > "$RUNNER_TEMP/build.log" 2>&1 || {
             grep -E "(error|fatal):|errSec|failed" "$RUNNER_TEMP/build.log" | sort -u | head -60; exit 1; }
           SH
           cat > "$RUNNER_TEMP/suite.sh" <<'SH'
@@ -56,13 +56,12 @@ jobs:
           exit 0
           SH
           echo "RUNNER_KIND=${{ matrix.runner }}" >> "$GITHUB_ENV"
+          [ "${{ matrix.runner }}" != macos-26 ] ||
+            echo "EXTRA=-IDEBuildingContinueBuildingAfterErrors=YES" >> "$GITHUB_ENV"
       - name: Prepare the notch checkout
         run: |
           xcodebuild -version
           bash "$RUNNER_TEMP/adapt.sh"
-          cd Tinycast/Features/Notch
-          sed -i '' 's/private(set) var/var/' UI/NotchCoordinator.swift Service/NotchPlayerMonitor.swift
-          sed -i '' 's/var meeting: MeetingEvent? {.*/var meeting: MeetingEvent?/' UI/NotchCoordinator.swift
           git diff --stat
       - name: Build
         id: build
@@ -71,11 +70,6 @@ jobs:
           echo "Warnings in changed files:"
           grep -E "warning:" "$RUNNER_TEMP/build.log" |
             grep -iE "notch|PlayerCard|SystemActionCoordinator|CalendarCoordinator|AppCore" | sort -u || echo none
-      - name: Draw every state
-        run: |
-          xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchPreviewTests 2>&1 |
-            grep -E "✔|✘" || true
-          echo PNGSTART; base64 -b 120 -i /tmp/notch-sheet.png; echo PNGEND
       - name: Notch and neighbouring suites
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
@@ -85,6 +79,22 @@ jobs:
       - name: Full suite with the notch
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: bash "$RUNNER_TEMP/suite.sh" notch
+      # The preview opens a few setters, so it builds after the suites have run on the real code.
+      - name: Draw every state
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        continue-on-error: true
+        run: |
+          cp .github/NotchPreviewTests.swift Tests/TinycastTests/Features/Notch/
+          (
+            cd Tinycast/Features/Notch
+            sed -i '' 's/private(set) var/var/' UI/NotchCoordinator.swift Service/NotchPlayerMonitor.swift
+            sed -i '' 's/var meeting: MeetingEvent? {.*/var meeting: MeetingEvent?/' UI/NotchCoordinator.swift
+          )
+          bash "$RUNNER_TEMP/build.sh"
+          xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchPreviewTests 2>&1 |
+            grep -E "✔|✘" || true
+          test -s /tmp/notch-sheet.png
+          echo PNGSTART; base64 -b 120 -i /tmp/notch-sheet.png; echo PNGEND
       - name: Build unchanged main
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: |

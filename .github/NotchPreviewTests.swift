@@ -54,7 +54,7 @@ struct NotchPreviewTests {
         let track = PlayerService.Track(
             target: .init(player: .music, pid: getpid()), title: "Example Song Title",
             artist: "Example Artist", playing: true, position: 72, duration: 214, observed: Date())
-        notch.player.playback = await PlayerService.Snapshot().updating(to: .track(track)) { _ in
+        notch.player.playback = await PlayerService.Snapshot().updating(to: .track(track)) { @Sendable _ in
             Self.cover()
         }
         notch.meeting = MeetingEvent(
