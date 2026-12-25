@@ -1,0 +1,45 @@
+name: Notch check
+
+# Temporary: compiles and tests the notch prototype. Lives on the notch-ci branch only.
+on:
+  push:
+    branches: [notch-ci]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notch-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      BUILD: >-
+        -project Tinycast.xcodeproj -scheme Tinycast -destination platform=macOS,arch=arm64
+        -derivedDataPath build/DerivedData -parallel-testing-enabled NO CODE_SIGN_IDENTITY=-
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing $BUILD > build.log 2>&1 || {
+            grep -E "(error|fatal):|errSec|failed" build.log | sort -u | head -60; exit 1; }
+          echo "Warnings in changed files:"
+          grep -E "warning:" build.log | grep -iE "notch|PlayerCard|SystemActionCoordinator|CalendarCoordinator|AppCore" | sort -u || echo none
+      - name: Notch and neighbouring suites
+        run: |
+          xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchTests \
+            -only-testing:TinycastTests/WidgetsSuite 2>&1 | grep -E "✔|✘|error:|failed|passed|TEST" | tail -60
+          exit "${PIPESTATUS[0]}"
+      - name: Full suite
+        if: success() || failure()
+        run: |
+          xcodebuild test-without-building $BUILD 2>&1 | grep -E "✘|error:|TEST|Test run" | tail -60
+          exit "${PIPESTATUS[0]}"
