@@ -33,16 +33,19 @@ jobs:
       - name: Select Xcode 27
         if: matrix.runner == 'xcode-27'
         run: ./Scripts/select-xcode.sh
-      # Swift 6.3 has neither the 6.4 manifest version nor one macOS 27 menu property.
+      # Swift 6.3 lacks the 6.4 manifest version, one macOS 27 menu property and memberwise inits that skip private state.
       - name: Write the helpers
         run: |
           cat > "$RUNNER_TEMP/adapt.sh" <<'SH'
           [ "$RUNNER_KIND" = macos-26 ] || exit 0
           sed -i '' 's/swift-tools-version: 6.4/swift-tools-version: 6.2/' Package.swift Packages/*/Package.swift
           sed -i '' '/preferredImageVisibility/d' Tinycast/Features/Extensions/UI/ExtensionStatusItemController.swift
+          perl -0pi -e 's/(private\(set\) var quickPressGeneration: UInt64 = 0\n)/$1\n    init(route: HyperKeyRoute? = nil, includesShift: Bool = true) {\n        self.route = route\n        self.includesShift = includesShift\n    }\n/' \
+            Tinycast/Features/HotKeys/Model/HyperKeyEngine.swift
+          grep -q 'init(route: HyperKeyRoute?' Tinycast/Features/HotKeys/Model/HyperKeyEngine.swift
           SH
           cat > "$RUNNER_TEMP/build.sh" <<'SH'
-          xcodebuild build-for-testing $BUILD > "$RUNNER_TEMP/build.log" 2>&1 || {
+          xcodebuild build-for-testing $BUILD -IDEBuildingContinueBuildingAfterErrors=YES > "$RUNNER_TEMP/build.log" 2>&1 || {
             grep -E "(error|fatal):|errSec|failed" "$RUNNER_TEMP/build.log" | sort -u | head -60; exit 1; }
           SH
           cat > "$RUNNER_TEMP/suite.sh" <<'SH'
@@ -62,6 +65,7 @@ jobs:
           sed -i '' 's/var meeting: MeetingEvent? {.*/var meeting: MeetingEvent?/' UI/NotchCoordinator.swift
           git diff --stat
       - name: Build
+        id: build
         run: |
           bash "$RUNNER_TEMP/build.sh"
           echo "Warnings in changed files:"
@@ -73,16 +77,16 @@ jobs:
             grep -E "✔|✘" || true
           echo PNGSTART; base64 -b 120 -i /tmp/notch-sheet.png; echo PNGEND
       - name: Notch and neighbouring suites
-        if: "!cancelled()"
+        if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
           xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchTests \
             -only-testing:TinycastTests/WidgetsSuite 2>&1 | grep -E "✔|✘|error:|failed|passed|TEST" | tail -70
           exit "${PIPESTATUS[0]}"
       - name: Full suite with the notch
-        if: "!cancelled()"
+        if: "!cancelled() && steps.build.outcome == 'success'"
         run: bash "$RUNNER_TEMP/suite.sh" notch
       - name: Build unchanged main
-        if: "!cancelled()"
+        if: "!cancelled() && steps.build.outcome == 'success'"
         run: |
           git checkout -qf "$BASE" && git clean -fdq -e build
           git log -1 --oneline && test ! -e Tinycast/Features/Notch
