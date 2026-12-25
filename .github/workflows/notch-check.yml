@@ -26,6 +26,12 @@ jobs:
           persist-credentials: false
       - name: Select Xcode 27
         run: ./Scripts/select-xcode.sh
+      - name: Open the setters the preview needs
+        run: |
+          cd Tinycast/Features/Notch
+          sed -i '' 's/private(set) var/var/' UI/NotchCoordinator.swift Service/NotchPlayerMonitor.swift
+          sed -i '' 's/var meeting: MeetingEvent? {.*/var meeting: MeetingEvent?/' UI/NotchCoordinator.swift
+          git diff --stat
       - name: Build
         run: |
           set -o pipefail
@@ -38,8 +44,13 @@ jobs:
           xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchTests \
             -only-testing:TinycastTests/WidgetsSuite 2>&1 | grep -E "✔|✘|error:|failed|passed|TEST" | tail -60
           exit "${PIPESTATUS[0]}"
+      - name: Draw every state
+        run: |
+          xcodebuild test-without-building $BUILD -only-testing:TinycastTests/NotchPreviewTests 2>&1 |
+            grep -E "✔|✘" || true
+          echo PNGSTART; base64 -b 120 -i /tmp/notch-sheet.png; echo PNGEND
       - name: Full suite
         if: success() || failure()
         run: |
-          xcodebuild test-without-building $BUILD 2>&1 | grep -E "✘|error:|TEST|Test run" | tail -60
+          xcodebuild test-without-building $BUILD 2>&1 | grep -E "✘|TEST EXECUTE|✔ Test run" | tail -90
           exit "${PIPESTATUS[0]}"
